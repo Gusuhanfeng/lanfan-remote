@@ -7,15 +7,15 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 
-[assembly: AssemblyVersion("0.1.3.0")]
-[assembly: AssemblyFileVersion("0.1.3.0")]
+[assembly: AssemblyVersion("0.1.4.0")]
+[assembly: AssemblyFileVersion("0.1.4.0")]
 namespace RemoteLink {
 public class Release {
  public string version,path,sha256,notes;
  public long size;
 }
 public static class Updater {
- public const string CurrentVersion="0.1.3";
+ public const string CurrentVersion="0.1.4";
  const long MaximumSize=300L*1024*1024;
  public static string TrustedKey(){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("RemoteLink.UpdatePublicKey"))using(var reader=new StreamReader(stream))return reader.ReadToEnd();}
  static HttpClient Client(){return new HttpClient(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromMinutes(10)};}

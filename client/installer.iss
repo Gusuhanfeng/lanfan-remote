@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppId={{8F526072-89EA-4B54-8013-F46BC6968D40}
 AppName=澜翻远程
-AppVersion=0.1.3
+AppVersion=0.1.4
 AppPublisher=澜翻工作室
 DefaultDirName={localappdata}\Programs\RemoteLink
 DefaultGroupName=RemoteLink
