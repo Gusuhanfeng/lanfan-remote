@@ -72,6 +72,9 @@ public static class Engine {
  }
 }
 public static class Program {
+ static Mutex lifetimeMutex;
+ static void HoldLifetimeMutex(){bool created;lifetimeMutex=new Mutex(false,"Local\\WaveWaveStudio.LanfanRemote",out created);if(!created)throw new Exception("澜翻远程已在运行，请回到原窗口，或先正常退出再重新打开。");}
+
  [STAThread]public static int Main(string[] args){ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;try{
   if(args.Length>0&&(args[0]=="--configure-host"||args[0]=="--install-driver")){if(args[0]=="--configure-host")Engine.Configure();else Engine.InstallDriver();return 0;}
   if(args.Length>1&&args[0]=="--ui-self-test"){MainWindow.SelfTest(args[1]);return 0;}
@@ -79,7 +82,7 @@ public static class Program {
   if(args.Length>2&&args[0]=="--verify-update"){var release=Updater.Check(args[1]).GetAwaiter().GetResult();string file=Updater.Download(args[1],release,null).GetAwaiter().GetResult();File.WriteAllText(args[2],Store.Json.Serialize(new{ok=true,version=release.version,signatureVerified=true,downloadHashVerified=true,installerExecuted=false}));File.Delete(file);return 0;}
   if(args.Length>0&&args[0]=="--self-test"){var test="test-"+Store.Random(4);var encrypted=ProtectedData.Protect(Encoding.UTF8.GetBytes(test),null,DataProtectionScope.CurrentUser);if(Encoding.UTF8.GetString(ProtectedData.Unprotect(encrypted,null,DataProtectionScope.CurrentUser))!=test)throw new Exception("DPAPI failure");if(Engine.Quote("hello world")!="\"hello world\"")throw new Exception("Quoting failure");return 0;}
   if(args.Length>1&&args[0]=="--integration-test"){Integration.Run(args[1]).GetAwaiter().GetResult();return 0;}
-  string origin=Environment.GetEnvironmentVariable("REMOTE_LINK_SERVER")??File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"service.config")).Trim();bool screenshot=args.Length>1&&args[0]=="--screenshot";var app=new Application();var window=new MainWindow(origin,!screenshot,screenshot);if(screenshot){window.Loaded+=(s,e)=>{window.PreparePreview(args.Length>2?args[2]:"guest");if(args.Length>4){window.Width=Double.Parse(args[3]);window.Height=Double.Parse(args[4]);}window.Screenshot(args[1]);app.Shutdown();};}app.Run(window);return 0;
+  string origin=Environment.GetEnvironmentVariable("REMOTE_LINK_SERVER")??File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"service.config")).Trim();bool screenshot=args.Length>1&&args[0]=="--screenshot";if(!screenshot)HoldLifetimeMutex();var app=new Application();var window=new MainWindow(origin,!screenshot,screenshot);if(screenshot){window.Loaded+=(s,e)=>{window.PreparePreview(args.Length>2?args[2]:"guest");if(args.Length>4){window.Width=Double.Parse(args[3]);window.Height=Double.Parse(args[4]);}window.Screenshot(args[1]);app.Shutdown();};}app.Run(window);return 0;
  }catch(Exception ex){if(args.Length>1&&args[0]=="--ui-self-test"){File.WriteAllText(args[1],Store.Json.Serialize(new{ok=false,error=ex.Message}));return 1;}if(args.Length>2&&args[0]=="--verify-update"){File.WriteAllText(args[2],Store.Json.Serialize(new{ok=false,error=ex.Message}));return 1;}if(args.Length>1&&args[0]=="--integration-test"){File.WriteAllText(args[1],Store.Json.Serialize(new{ok=false,error=ex.Message}));return 1;}MessageBox.Show(ex.Message,"澜翻远程",MessageBoxButton.OK,MessageBoxImage.Warning);return 1;}}
 }
 }

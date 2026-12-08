@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppId={{8F526072-89EA-4B54-8013-F46BC6968D40}
 AppName=澜翻远程
-AppVersion=0.1.4
+AppVersion=0.1.5
 AppPublisher=澜翻工作室
 DefaultDirName={localappdata}\Programs\RemoteLink
 DefaultGroupName=RemoteLink
@@ -9,6 +9,7 @@ DisableProgramGroupPage=yes
 DisableWelcomePage=no
 ShowLanguageDialog=no
 CloseApplications=yes
+AppMutex=Local\WaveWaveStudio.LanfanRemote
 RestartApplications=no
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -35,3 +36,4 @@ Name: "{autodesktop}\澜翻远程"; Filename: "{app}\RemoteLink.exe"; Tasks: des
 Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: unchecked
 [Run]
 Filename: "{app}\RemoteLink.exe"; Description: "启动澜翻远程"; Flags: nowait postinstall skipifsilent
+#include "installer-checks.iss"

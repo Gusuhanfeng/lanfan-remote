@@ -301,8 +301,8 @@ public class MainWindow : Window {
    if(silent)return;
    if(MessageBox.Show("发现新版本 "+release.version+"。\n\n"+release.notes+"\n\n下载安装并保留账号与设备配置？安装时将关闭管理器。","澜翻远程更新",MessageBoxButton.YesNo,MessageBoxImage.Information)!=MessageBoxResult.Yes)return;
    string file=await Updater.Download(api.Origin,release,value=>SetStatus("正在下载更新："+value+"%"));
-   SetStatus("校验通过，正在打开更新安装器。");Updater.Install(file);Application.Current.Shutdown();
-  }catch{if(!silent)SetStatus("更新未完成，请检查网络后重试；校验失败的文件不会安装。");}
+   SetStatus("校验通过，正在打开更新安装器。");Updater.Install(file,release);Application.Current.Shutdown();
+  }catch(Exception ex){if(!silent)SetStatus("更新未完成："+(ex is System.Net.Http.HttpRequestException?"请检查网络后重试。":ex.Message));}
   finally{updateBusy=false;updateButton.IsEnabled=true;}
  }
 
