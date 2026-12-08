@@ -91,7 +91,9 @@ try {
 } finally { Set-Acl -LiteralPath $restricted -AclObject $originalAcl }
 
 # Exercise the exact production handoff assembly without its UI error handler.
-$assembly = [Reflection.Assembly]::LoadFile((Join-Path $projectRoot 'dist/RemoteLink/UpdateLauncher.exe'))
+$handoffCopy = Join-Path $testRoot 'UpdateLauncher.exe'
+Copy-Item -LiteralPath (Join-Path $projectRoot 'dist/RemoteLink/UpdateLauncher.exe') -Destination $handoffCopy
+$assembly = [Reflection.Assembly]::LoadFile($handoffCopy)
 $setup = Join-Path $testRoot 'setup.exe'
 Copy-Item -LiteralPath $stub -Destination $setup
 $setupHash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -102,7 +104,7 @@ $previousStubLog = $env:LANFAN_STUB_LOG
 try {
     $env:LANFAN_STUB_LOG = $stubLog
     $launcherArgs = @($holder.Process.Id, $holder.Process.StartTime.ToUniversalTime().Ticks, ('"{0}"' -f $setup), ('"{0}"' -f $handoffDir), $setupHash)
-    $launcher = Start-Process -FilePath (Join-Path $projectRoot 'dist/RemoteLink/UpdateLauncher.exe') -ArgumentList $launcherArgs -Wait -PassThru -WindowStyle Hidden
+    $launcher = Start-Process -FilePath $handoffCopy -ArgumentList $launcherArgs -Wait -PassThru -WindowStyle Hidden
     Assert-True ($launcher.ExitCode -eq 0) 'Actual production handoff executable failed'
     Assert-True $holder.Process.HasExited 'Installer launched before the parent exited'
     Wait-File $stubLog
