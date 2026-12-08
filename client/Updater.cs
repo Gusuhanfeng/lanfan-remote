@@ -7,15 +7,15 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 
-[assembly: AssemblyVersion("0.1.4.0")]
-[assembly: AssemblyFileVersion("0.1.4.0")]
+[assembly: AssemblyVersion("0.1.5.0")]
+[assembly: AssemblyFileVersion("0.1.5.0")]
 namespace RemoteLink {
 public class Release {
  public string version,path,sha256,notes;
  public long size;
 }
 public static class Updater {
- public const string CurrentVersion="0.1.4";
+ public const string CurrentVersion="0.1.5";
  const long MaximumSize=300L*1024*1024;
  public static string TrustedKey(){using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("RemoteLink.UpdatePublicKey"))using(var reader=new StreamReader(stream))return reader.ReadToEnd();}
  static HttpClient Client(){return new HttpClient(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromMinutes(10)};}
@@ -50,10 +50,16 @@ public static class Updater {
    using(var input=await response.Content.ReadAsStreamAsync())using(var output=new FileStream(partial,FileMode.CreateNew,FileAccess.Write,FileShare.None)){await VerifyCopy(input,output,release,progress);}
   }File.Move(partial,file);return file;}catch{if(File.Exists(partial))File.Delete(partial);throw;}
  }
- public static void Install(string file){
+ public static void Install(string file,Release release){
   if(!File.Exists(file))throw new Exception("更新文件不存在");
-  var process=Process.Start(new ProcessStartInfo(file,"/SP- /NORESTART /CURRENTUSER /DIR="+Engine.Quote(AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar))){UseShellExecute=true});
-  if(process==null)throw new Exception("无法启动更新安装器");process.Dispose();
+  string helper=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"UpdateLauncher.exe");
+  if(!File.Exists(helper))throw new Exception("缺少更新启动器，请手动下载安装新版。");
+  string cachedHelper=Path.Combine(Path.GetDirectoryName(file),"UpdateLauncher.exe");File.Copy(helper,cachedHelper,true);
+  using(var parent=Process.GetCurrentProcess()){
+   string[] args={parent.Id.ToString(),parent.StartTime.ToUniversalTime().Ticks.ToString(),file,AppDomain.CurrentDomain.BaseDirectory,release.sha256};
+   var process=Process.Start(new ProcessStartInfo(cachedHelper,String.Join(" ",Array.ConvertAll(args,Engine.Quote))){UseShellExecute=false,CreateNoWindow=true});
+   if(process==null)throw new Exception("无法启动更新交接程序");process.Dispose();
+  }
  }
  public static void SelfTest(){
   using(var trusted=new RSACryptoServiceProvider()){trusted.PersistKeyInCsp=false;trusted.FromXmlString(TrustedKey());}

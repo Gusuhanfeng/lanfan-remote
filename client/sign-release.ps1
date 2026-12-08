@@ -33,7 +33,7 @@ try {
         path = "/downloads/$versionedName"
         size = (Get-Item -LiteralPath $installerPath).Length
         sha256 = (Get-FileHash -LiteralPath $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
-        notes = '重新设计设备、设置与账号界面；采用楷体和 Times New Roman，简化设备连接操作。'
+        notes = '修复覆盖安装失败：先等待主程序退出，再安装；新增文件占用与安装目录权限检查。'
     }
     $payload = [Text.Encoding]::UTF8.GetBytes(($manifest | ConvertTo-Json -Compress))
     $signature = $rsa.SignData($payload, [Security.Cryptography.CryptoConfig]::MapNameToOID('SHA256'))
